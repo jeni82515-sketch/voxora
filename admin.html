@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #eef4ff;
+            color: #123c69;
+        }
+
+        header {
+            background: #123c69;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .complaint {
+            background: white;
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #ccd6e5;
+        }
+
+        select, button {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #1677d2;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Admin Dashboard</h1>
+    <p>Manage Student Complaints</p>
+    <a href="/logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <h2>All Complaints</h2>
+
+    {% for complaint in complaints %}
+
+    <div class="complaint">
+
+        <h3>{{ complaint[1] }}</h3>
+
+        <p>Student: {{ complaint[5] }}</p>
+
+        <p>Department: {{ complaint[2] }}</p>
+
+        <p>Description: {{ complaint[4] }}</p>
+
+        <p>Current Status: <strong>{{ complaint[3] }}</strong></p>
+
+        <form action="/update/{{ complaint[0] }}" method="POST">
+
+            <select name="status">
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Resolved</option>
+            </select>
+
+            <button type="submit">Update Status</button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <p>No complaints available.</p>
+
+    {% endfor %}
+
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

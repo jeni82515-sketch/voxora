@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #eef4ff;
+            color: #123c69;
+        }
+
+        header {
+            background: #123c69;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #ccd6e5;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #1677d2;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .complaint {
+            background: #f0f5ff;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Student Dashboard</h1>
+    <p>Smart Complaint Management System</p>
+    <a href="/logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <h2>Submit Your Complaint</h2>
+
+    <form action="/submit" method="POST">
+
+        <input type="text" name="title"
+               placeholder="Complaint Title" required>
+
+        <select name="department" required>
+            <option value="">Select Department</option>
+            <option>Electrical</option>
+            <option>IT Department</option>
+            <option>Maintenance</option>
+            <option>Cleaning</option>
+        </select>
+
+        <textarea name="description"
+                  placeholder="Describe Your Problem"
+                  rows="5" required></textarea>
+
+        <button type="submit">Submit Complaint</button>
+
+    </form>
+
+    <h2>My Complaints</h2>
+
+    {% for complaint in complaints %}
+
+    <div class="complaint">
+
+        <h3>{{ complaint[1] }}</h3>
+
+        <p>Department: {{ complaint[2] }}</p>
+
+        <p>Status: <strong>{{ complaint[3] }}</strong></p>
+
+        <p>{{ complaint[4] }}</p>
+
+    </div>
+
+    {% else %}
+
+    <p>No complaints submitted yet.</p>
+
+    {% endfor %}
+
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
