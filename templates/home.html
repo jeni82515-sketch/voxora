@@ -1,1 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOXORA | Your Campus. Your Voice.</title>
 
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;background:#f4f7ff;color:#14294b}
+nav{position:sticky;top:0;z-index:100;background:#081d42;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 5px 20px #071a3b30}
+.logo{font-size:27px;font-weight:bold;color:white;letter-spacing:2px}
+.navlinks{display:flex;gap:25px;align-items:center}
+.navlinks a{color:#dce8ff;text-decoration:none;font-size:14px}
+.login{background:#2875ed;color:white!important;padding:11px 23px;border-radius:25px}
+.hero{min-height:570px;padding:90px 8%;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:45px;background:linear-gradient(120deg,#071a3b,#123e7c,#2875ed);color:white}
+.hero h1{font-size:53px;line-height:1.15;margin:20px 0}
+.hero p{font-size:17px;line-height:1.8;color:#d5e4ff;max-width:520px}
+.tag{color:#9ec8ff;letter-spacing:3px;font-size:12px;font-weight:bold}
+.primary{display:inline-block;margin-top:28px;background:white;color:#10458e;text-decoration:none;padding:15px 27px;border-radius:30px;font-weight:bold;transition:.3s}
+.primary:hover{transform:translateY(-4px);box-shadow:0 10px 25px #0004}
+.hero-card{background:#ffffff18;border:1px solid #ffffff50;backdrop-filter:blur(15px);padding:25px;border-radius:25px;box-shadow:0 20px 50px #00133355}
+.hero-card h2{margin-bottom:15px}
+.hero-card p{font-size:14px}
+.mini{display:flex;justify-content:space-between;background:#ffffff20;padding:17px;border-radius:13px;margin-top:13px}
+section{padding:75px 8%}
+.heading{text-align:center;margin-bottom:40px}
+.heading h2{font-size:32px;color:#10366e;margin-bottom:12px}
+.heading p{color:#657995;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.stat,.feature,.step,.review,.faq-item{background:white;border:1px solid #e0eaff;padding:25px;border-radius:18px;box-shadow:0 8px 25px #183d7010}
+.stat{text-align:center}
+.stat h3{font-size:35px;color:#1762c5;margin-bottom:8px}
+.stat p{color:#647894}
+.features{background:#eaf1ff}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature{transition:.3s}
+.feature:hover{transform:translateY(-8px);box-shadow:0 15px 30px #174b9020}
+.feature .icon{font-size:32px;margin-bottom:15px}
+.feature h3{margin-bottom:10px;color:#153f7c}
+.feature p{font-size:14px;line-height:1.7;color:#657995}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{text-align:center}
+.step span{font-size:35px}
+.step h3{margin:15px 0;color:#174b91}
+.step p{font-size:14px;color:#657995;line-height:1.6}
+.reviews{background:#eaf1ff}
+.review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.review p{line-height:1.7;color:#586e8d;font-size:14px}
+.review h4{margin-top:17px;color:#174b91}
+.faq-list{max-width:750px;margin:auto}
+.faq-item{margin-bottom:12px}
+.faq-question{cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;gap:10px}
+.faq-answer{display:none;color:#647894;font-size:14px;line-height:1.7;padding-top:15px}
+.faq-item.active .faq-answer{display:block}
+footer{background:#071a39;color:#c6d8f5;text-align:center;padding:30px;line-height:2}
+footer strong{color:white}
+body.dark{background:#08152a;color:#e5efff}
+body.dark section:not(.features):not(.reviews){background:#08152a}
+body.dark .stat,body.dark .feature,body.dark .step,body.dark .review,body.dark .faq-item{background:#12294b;color:#e5efff;border-color:#29466d}
+body.dark .heading h2,body.dark .feature h3,body.dark .step h3,body.dark .review h4{color:#9fc7ff}
+body.dark .heading p,body.dark .feature p,body.dark .step p,body.dark .review p,body.dark .faq-answer{color:#c0d1e9}
+.theme-btn{border:1px solid #8bb8f0;background:transparent;color:white;padding:9px 12px;border-radius:20px;cursor:pointer}
+@media(max-width:800px){
+.navlinks{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.navlinks a{font-size:12px}
+.hero{grid-template-columns:1fr;padding:65px 7%}
+.hero h1{font-size:39px}
+.stats,.feature-grid,.steps,.review-grid{grid-template-columns:1fr}
+section{padding:55px 7%}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="logo">VOXORA.</div>
+<div class="navlinks">
+<a href="#home">Home</a>
+<a href="#about">About</a>
+<a href="#features">Features</a>
+<a href="#how">How It Works</a>
+<a href="{{ url_for('login') }}" class="login">Login →</a>
+<button class="theme-btn" onclick="toggleTheme()">☾</button>
+</div>
+</nav>
+
+<div class="hero" id="home">
+<div>
+<div class="tag">YOUR CAMPUS. YOUR VOICE.</div>
+<h1>Speak Up.<br>Make A Difference.</h1>
+<p>VOXORA is a smart campus complaint management platform. Share your concerns, track progress and help create a better college environment.</p>
+<a href="{{ url_for('login') }}" class="primary">Get Started →</a>
+</div>
+<div class="hero-card">
+<div class="tag">CAMPUS CONNECT</div>
+<h2>Your Voice Matters.</h2>
+<p>A smarter way to connect students and college administrators.</p>
+<div class="mini"><span>📝 Submit Complaint</span><strong>01</strong></div>
+<div class="mini"><span>📊 Track Progress</span><strong>02</strong></div>
+<div class="mini"><span>✓ Get Resolution</span><strong>03</strong></div>
+</div>
+</div>
+
+<section id="about">
+<div class="heading">
+<h2>About VOXORA</h2>
+<p>Making campus communication easier, safer and more transparent.</p>
+</div>
+<p style="max-width:800px;margin:auto;text-align:center;line-height:1.9;color:#657995">
+VOXORA helps students report campus-related issues through one simple platform. Students can submit complaints and monitor their status, while administrators can review and manage them efficiently.
+</p>
+</section>
+
+<section>
+<div class="heading">
+<h2>Our Impact</h2>
+<p>Building a better campus through communication.</p>
+</div>
+<div class="stats">
+<div class="stat"><h3><span class="counter" data-target="500">0</span>+</h3><p>Complaints Resolved</p></div>
+<div class="stat"><h3><span class="counter" data-target="95">0</span>%</h3><p>Satisfaction Goal</p></div>
+<div class="stat"><h3><span class="counter" data-target="24">0</span>/7</h3><p>Platform Access</p></div>
+</div>
+</section>
+
+<section class="features" id="features">
+<div class="heading">
+<h2>Powerful Features</h2>
+<p>Everything needed for smarter complaint management.</p>
+</div>
+<div class="feature-grid">
+<div class="feature"><div class="icon">📝</div><h3>Easy Complaints</h3><p>Submit campus complaints through a simple form.</p></div>
+<div class="feature"><div class="icon">🔍</div><h3>Status Tracking</h3><p>Follow your complaint from pending to resolution.</p></div>
+<div class="feature"><div class="icon">🔐</div><h3>Secure Access</h3><p>Separate student and admin login access.</p></div>
+<div class="feature"><div class="icon">⚡</div><h3>Priority Levels</h3><p>Identify important complaints with priority levels.</p></div>
+<div class="feature"><div class="icon">📊</div><h3>Admin Dashboard</h3><p>Manage and review complaints in one place.</p></div>
+<div class="feature"><div class="icon">💬</div><h3>Student Feedback</h3><p>Share feedback after complaint resolution.</p></div>
+</div>
+</section>
+
+<section id="how">
+<div class="heading">
+<h2>How It Works</h2>
+<p>Three simple steps to make your voice heard.</p>
+</div>
+<div class="steps">
+<div class="step"><span>📨</span><h3>01. Submit</h3><p>Student submits a complaint with the required details.</p></div>
+<div class="step"><span>👨‍💼</span><h3>02. Review</h3><p>Administrator reviews the complaint and takes action.</p></div>
+<div class="step"><span>✅</span><h3>03. Resolved</h3><p>Student checks the updated complaint status.</p></div>
+</div>
+</section>
+
+<section class="reviews">
+<div class="heading">
+<h2>Why VOXORA?</h2>
+<p>Designed around student needs.</p>
+</div>
+<div class="review-grid">
+<div class="review"><p>"A simple platform makes it easier to share campus concerns."</p><h4>— Student Experience</h4></div>
+<div class="review"><p>"Complaint tracking helps students understand the progress."</p><h4>— Easy Tracking</h4></div>
+<div class="review"><p>"Organized complaint management saves time for administrators."</p><h4>— Smart Management</h4></div>
+</div>
+</section>
+
+<section id="faq">
+<div class="heading">
+<h2>Frequently Asked Questions</h2>
+<p>Quick answers about VOXORA.</p>
+</div>
+<div class="faq-list">
+<div class="faq-item">
+<div class="faq-question" onclick="toggleFaq(this)">Who can use VOXORA? <span>+</span></div>
+<div class="faq-answer">Registered students can submit and track complaints. Administrators can manage complaints.</div>
+</div>
+<div class="faq-item">
+<div class="faq-question" onclick="toggleFaq(this)">Can I track my complaint? <span>+</span></div>
+<div class="faq-answer">Yes. Students can view the current status of their submitted complaints.</div>
+</div>
+<div class="faq-item">
+<div class="faq-question" onclick="toggleFaq(this)">What are the complaint statuses? <span>+</span></div>
+<div class="faq-answer">The current project supports Pending, In Progress and Resolved statuses.</div>
+</div>
+</div>
+</section>
+
+<footer>
+<strong>VOXORA.</strong><br>
+Your Campus. Your Voice.<br>
+© 2026 VOXORA. All Rights Reserved.
+</footer>
+
+<script>
+function toggleTheme(){
+ document.body.classList.toggle("dark");
+}
+function toggleFaq(element){
+ const item=element.parentElement;
+ item.classList.toggle("active");
+ const sign=element.querySelector("span");
+ sign.textContent=item.classList.contains("active")?"−":"+";
+}
+const counters=document.querySelectorAll(".counter");
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   const el=entry.target;
+   const target=Number(el.dataset.target);
+   let count=0;
+   const step=Math.max(1,Math.ceil(target/60));
+   const timer=setInterval(()=>{
+    count+=step;
+    if(count>=target){count=target;clearInterval(timer);}
+    el.textContent=count;
+   },25);
+   observer.unobserve(el);
+  }
+ });
+});
+counters.forEach(counter=>observer.observe(counter));
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

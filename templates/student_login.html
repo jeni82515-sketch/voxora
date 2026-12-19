@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOXORA | Student Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            background:
+                radial-gradient(circle at 15% 20%, #1765b5 0%, transparent 35%),
+                radial-gradient(circle at 85% 80%, #183b83 0%, transparent 35%),
+                linear-gradient(135deg, #030b1c, #071d3e, #06132c);
+            overflow: hidden;
+        }
+
+        .orb {
+            position: fixed;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: #168aff;
+            filter: blur(100px);
+            opacity: 0.25;
+            animation: float 7s ease-in-out infinite alternate;
+        }
+
+        .orb.one {
+            top: 5%;
+            left: 5%;
+        }
+
+        .orb.two {
+            bottom: 5%;
+            right: 5%;
+            background: #6c4dff;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(40px) scale(1.2); }
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 42px 35px;
+            text-align: center;
+            border: 1px solid #ffffff35;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px #0008;
+            animation: appear 0.8s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: #70c5ff;
+        }
+
+        .tagline {
+            margin-top: 8px;
+            color: #c1dafa;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            margin: 35px 0 10px;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #b6cce8;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 9px;
+            color: #dceaff;
+            font-size: 13px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ffffff35;
+            border-radius: 12px;
+            outline: none;
+            background: #ffffff12;
+            color: white;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #54baff;
+            box-shadow: 0 0 15px #168aff45;
+            background: #ffffff1c;
+        }
+
+        input::placeholder {
+            color: #a9bdd8;
+        }
+
+        .password-box {
+            position: relative;
+        }
+
+        .password-box input {
+            padding-right: 75px;
+        }
+
+        .toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #7ccaff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #168aff, #3971ff);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px #168aff60;
+        }
+
+        .register {
+            margin-top: 25px;
+            color: #c5d8f1;
+            font-size: 14px;
+        }
+
+        a {
+            color: #70c5ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: white;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 22px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 35px 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+
+    <div class="login-card">
+
+        <div class="logo">VOXORA</div>
+        <p class="tagline">YOUR CAMPUS. YOUR VOICE.</p>
+
+        <h2>Student Login</h2>
+        <p class="subtitle">Welcome back! Login to continue.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p style="color:#ffaaaa; margin-bottom:15px;">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('student_login') }}">
+
+            <div class="input-group">
+                <label>Student Email</label>
+                <input type="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+
+                <div class="password-box">
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Enter your password"
+                           required>
+
+                    <button type="button"
+                            class="toggle"
+                            onclick="togglePassword()">
+                        SHOW
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login →
+            </button>
+
+        </form>
+
+        <p class="register">
+            New Student?
+            <a href="{{ url_for('register') }}">Register Here</a>
+        </p>
+
+        <a class="back" href="{{ url_for('login') }}">
+            ← Back to Role Selection
+        </a>
+
+    </div>
+
+    <script>
+        function togglePassword() {
+            const password = document.getElementById("password");
+            const button = document.querySelector(".toggle");
+
+            if (password.type === "password") {
+                password.type = "text";
+                button.textContent = "HIDE";
+            } else {
+                password.type = "password";
+                button.textContent = "SHOW";
+            }
+        }
+    </script>
+
+</body>
+</html>

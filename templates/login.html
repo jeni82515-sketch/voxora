@@ -1,1 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOXORA | Select Login</title>
 
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:25px;
+    background:linear-gradient(135deg,#061936,#123e7c,#2563eb);
+}
+
+.container{
+    width:430px;
+    max-width:100%;
+    padding:38px 30px;
+    text-align:center;
+    border-radius:25px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.3);
+    backdrop-filter:blur(18px);
+    box-shadow:0 20px 55px rgba(0,0,0,.25);
+    animation:appear .7s ease;
+}
+
+.logo{
+    font-size:30px;
+    font-weight:bold;
+    letter-spacing:2px;
+    color:white;
+    margin-bottom:25px;
+}
+
+.logo span{
+    color:#8fc5ff;
+}
+
+h2{
+    color:white;
+    font-size:27px;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    color:#d4e5ff;
+    line-height:1.6;
+    margin-bottom:28px;
+    font-size:14px;
+}
+
+.role-btn{
+    display:block;
+    text-decoration:none;
+    padding:17px;
+    margin:18px 0 7px;
+    border-radius:14px;
+    background:linear-gradient(135deg,#3b82f6,#1d4ed8);
+    color:white;
+    font-weight:bold;
+    font-size:16px;
+    transition:all .3s ease;
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+}
+
+.role-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 13px 25px rgba(0,0,0,.25);
+    background:linear-gradient(135deg,#60a5fa,#2563eb);
+}
+
+.admin{
+    background:linear-gradient(135deg,#334e7e,#172d50);
+}
+
+.admin:hover{
+    background:linear-gradient(135deg,#426ba8,#1e3a66);
+}
+
+.description{
+    color:#c6dcff;
+    font-size:12px;
+    margin-bottom:18px;
+}
+
+.register{
+    display:inline-block;
+    margin:8px 0 15px;
+    color:#ffffff;
+    font-size:14px;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.register:hover{
+    color:#93c5fd;
+    text-decoration:underline;
+}
+
+.anonymous{
+    display:block;
+    margin-top:22px;
+    padding:14px;
+    border:1px solid rgba(255,255,255,.5);
+    border-radius:12px;
+    color:white;
+    text-decoration:none;
+    font-size:13px;
+    transition:.3s;
+}
+
+.anonymous:hover{
+    background:rgba(255,255,255,.15);
+    transform:translateY(-2px);
+}
+
+.back{
+    display:block;
+    margin-top:20px;
+    padding:14px;
+    background:white;
+    border-radius:12px;
+    color:#16458b;
+    text-decoration:none;
+    font-weight:bold;
+    font-size:14px;
+    transition:.3s;
+}
+
+.back:hover{
+    background:#dbeafe;
+    transform:translateY(-2px);
+}
+
+@keyframes appear{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@media(max-width:480px){
+    .container{padding:30px 20px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">◈ VOXORA<span>.</span></div>
+
+    <h2>Welcome Back!</h2>
+
+    <p class="subtitle">
+        Your Campus. Your Voice.<br>
+        Choose your login type to continue.
+    </p>
+
+    <!-- Student Login -->
+    <a href="/student-login" class="role-btn">
+        🎓 Student Login
+    </a>
+
+    <p class="description">
+        Submit & track your complaints
+    </p>
+
+    <a href="/register" class="register">
+        New student? Register here →
+    </a>
+
+    <!-- Admin Login -->
+    <a href="/admin-login" class="role-btn admin">
+        🛡️ Admin Login
+    </a>
+
+    <p class="description">
+        Manage and review all complaints
+    </p>
+
+    <!-- Anonymous Complaint -->
+    <a href="/anonymous" class="anonymous">
+        📝 Submit anonymously without login
+    </a>
+
+    <!-- Back to Home -->
+    <a href="/" class="back">
+        ← Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

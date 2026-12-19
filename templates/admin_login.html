@@ -1,1 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>VOXORA | Admin Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background:
+        radial-gradient(circle at 20% 35%, #0799e9 0%, transparent 38%),
+        radial-gradient(circle at 80% 70%, #0645a5 0%, transparent 45%),
+        linear-gradient(120deg, #061b48, #003d83, #071b48);
+
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 410px;
+    padding: 38px 32px;
+
+    background: rgba(0, 145, 210, 0.30);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(0, 200, 255, 0.65);
+    border-radius: 27px;
+
+    box-shadow:
+        0 15px 45px rgba(0,0,0,.35),
+        inset 0 0 20px rgba(0,190,255,.10);
+
+    text-align: center;
+    color: white;
+
+    animation: appear .8s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: #32d5ff;
+    margin-bottom: 7px;
+    text-shadow: 0 0 15px #00aeff;
+}
+
+.tagline {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #b8f2ff;
+    margin-bottom: 30px;
+}
+
+.login-box h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #c6edff;
+    font-size: 14px;
+    margin-bottom: 27px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    color: #d8f7ff;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.input-box {
+    position: relative;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #00c8ff;
+    border-radius: 12px;
+
+    background: rgba(0, 185, 240, .20);
+    color: white;
+    font-size: 14px;
+    outline: none;
+    transition: .3s;
+}
+
+input::placeholder {
+    color: #b8eaff;
+}
+
+input:focus {
+    border-color: #ffffff;
+    box-shadow: 0 0 12px #00c8ff;
+}
+
+.password-input {
+    padding-right: 65px;
+}
+
+.show-btn {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    border: none;
+    background: transparent;
+    color: #a9efff;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 5px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: linear-gradient(90deg, #00b9f5, #008eea);
+    color: white;
+
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+
+    box-shadow: 0 5px 18px rgba(0,180,255,.3);
+    transition: .3s;
+}
+
+.login-btn:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(90deg, #00d4ff, #008cff);
+    box-shadow: 0 8px 22px rgba(0,200,255,.5);
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #b9edff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.back-link:hover {
+    color: white;
+    text-shadow: 0 0 10px #00c8ff;
+}
+
+.error-message {
+    background: rgba(255, 80, 80, .18);
+    border: 1px solid rgba(255, 120, 120, .6);
+    color: #ffe0e0;
+    padding: 11px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+@media(max-width: 480px) {
+    .login-box {
+        padding: 30px 23px;
+    }
+
+    .logo {
+        font-size: 29px;
+    }
+
+    .login-box h2 {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1 class="logo">VOXORA</h1>
+
+    <p class="tagline">YOUR CAMPUS. YOUR VOICE.</p>
+
+    <h2>Admin Login</h2>
+
+    <p class="subtitle">Welcome back! Login to continue.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="error-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/admin-login">
+
+        <div class="form-group">
+            <label>Admin Username</label>
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter your username"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+
+            <div class="input-box">
+
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    class="password-input"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="show-btn"
+                    onclick="togglePassword()"
+                    id="showBtn"
+                >
+                    SHOW
+                </button>
+
+            </div>
+        </div>
+
+        <button type="submit" class="login-btn">
+            Login →
+        </button>
+
+    </form>
+
+    <a href="/login" class="back-link">
+        ← Back to Role Selection
+    </a>
+
+</div>
+
+<script>
+function togglePassword() {
+
+    const password = document.getElementById("password");
+    const showBtn = document.getElementById("showBtn");
+
+    if (password.type === "password") {
+        password.type = "text";
+        showBtn.textContent = "HIDE";
+    } else {
+        password.type = "password";
+        showBtn.textContent = "SHOW";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOXORA | Anonymous Complaint</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+background:linear-gradient(135deg,#071a39,#12458e,#2875ed);
+}
+.card{
+width:100%;
+max-width:520px;
+background:#ffffff18;
+border:1px solid #ffffff55;
+backdrop-filter:blur(18px);
+border-radius:22px;
+padding:35px;
+color:white;
+box-shadow:0 20px 50px #00133355;
+}
+h1{margin-bottom:10px}
+p{color:#d5e4ff;line-height:1.6;margin-bottom:20px}
+label{display:block;margin:15px 0 8px}
+input,textarea,select{
+width:100%;
+padding:13px;
+border:1px solid #ffffff60;
+border-radius:9px;
+font-size:15px;
+background:#ffffffed;
+}
+textarea{resize:vertical}
+button{
+width:100%;
+padding:14px;
+margin-top:20px;
+border:0;
+border-radius:10px;
+background:white;
+color:#10458e;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+a{color:white;display:inline-block;margin-top:20px}
+.success{background:#ffffff20;padding:20px;border-radius:12px;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="card">
+
+{% if submitted %}
+<h1>Complaint Submitted!</h1>
+<p>Your anonymous complaint has been received.</p>
+<div class="success">
+<p>Your Tracking ID:</p>
+<h2>{{ tracking_code }}</h2>
+<p>Save this ID to check your complaint status.</p>
+</div>
+<a href="{{ url_for('track_anonymous') }}">Track Complaint</a>
+<br>
+<a href="{{ url_for('home') }}">Back to Home</a>
+
+{% else %}
+<h1>Anonymous Complaint</h1>
+<p>Submit your campus complaint without creating an account. Your name and email are not requested.</p>
+
+<form method="POST">
+<label>Complaint Title</label>
+<input type="text" name="title" required>
+
+<label>Department</label>
+<select name="department" required>
+<option value="">Select Department</option>
+<option>Hostel</option>
+<option>Canteen</option>
+<option>Academics</option>
+<option>Transport</option>
+<option>Infrastructure</option>
+<option>Other</option>
+</select>
+
+<label>Description</label>
+<textarea name="description" rows="5" required></textarea>
+
+<button type="submit">Submit Anonymously →</button>
+</form>
+
+<a href="{{ url_for('home') }}">← Back to Home</a>
+{% endif %}
+
+</div>
+</body>
+</html>

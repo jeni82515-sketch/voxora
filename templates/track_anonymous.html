@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOXORA | Track Complaint</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #07152f, #123d78, #07152f);
+            color: white;
+            padding: 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 430px;
+            padding: 35px;
+            border: 1px solid #ffffff35;
+            border-radius: 22px;
+            background: #ffffff15;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 40px #0005;
+            text-align: center;
+        }
+
+        h1 { color: #75c7ff; }
+        p { color: #d5e5ff; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 18px 0;
+            border: 1px solid #ffffff50;
+            border-radius: 10px;
+            background: #ffffff18;
+            color: white;
+            font-size: 15px;
+        }
+
+        input::placeholder { color: #d5e5ff; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #2589ff;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #0870e8; }
+
+        a {
+            display: inline-block;
+            margin-top: 22px;
+            color: #8bcaff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>VOXORA</h1>
+    <p>Your Campus. Your Voice.</p>
+
+    <h2>Track Anonymous Complaint</h2>
+    <p>Enter your complaint tracking ID below.</p>
+
+    <form method="POST" action="/track-anonymous">
+        <input type="text"
+               name="tracking_code"
+               placeholder="Enter Tracking ID (VOX-XXXXXXXX)"
+               required>
+
+        <button type="submit">Track Complaint</button>
+    </form>
+
+    {% if complaint %}
+        <h3>Complaint Details</h3>
+        <p>Title: {{ complaint["title"] }}</p>
+        <p>Department: {{ complaint["department"] }}</p>
+        <p>Status: {{ complaint["status"] }}</p>
+    {% endif %}
+
+    <a href="/">Back to Home</a>
+</div>
+
+</body>
+</html>

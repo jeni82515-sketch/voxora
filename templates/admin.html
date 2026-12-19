@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOXORA | Admin Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef4ff;
+    color: #123c69;
+}
+
+header {
+    background: linear-gradient(120deg, #123c69, #1677d2);
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header a {
+    display: inline-block;
+    margin-top: 12px;
+    color: white;
+    text-decoration: none;
+    background: #ffffff25;
+    padding: 9px 20px;
+    border-radius: 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #ccd6e5;
+    border-left: 5px solid #1677d2;
+}
+
+.summary-card h3 {
+    margin: 0;
+    color: #607d9b;
+    font-size: 15px;
+}
+
+.summary-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 12px 0 0;
+}
+
+.complaint {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #ccd6e5;
+    transition: 0.3s;
+}
+
+.complaint:hover {
+    transform: translateY(-3px);
+}
+
+.complaint h3 {
+    color: #123c69;
+    margin-top: 0;
+}
+
+.complaint p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 13px;
+    border-radius: 20px;
+    background: #e5efff;
+    color: #1677d2;
+    font-weight: bold;
+}
+
+select, button {
+    padding: 11px 15px;
+    margin-top: 12px;
+    border-radius: 7px;
+    border: 1px solid #ccd6e5;
+}
+
+button {
+    background: #1677d2;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #123c69;
+}
+
+.empty {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>VOXORA</h1>
+    <p>Admin Dashboard | Manage Campus Complaints</p>
+    <a href="/logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <h2>Dashboard Overview</h2>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <h3>Total Complaints</h3>
+            <p>{{ complaints|length }}</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Pending</h3>
+            <p>{{ complaints|selectattr('status', 'equalto', 'Pending')|list|length }}</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>In Progress</h3>
+            <p>{{ complaints|selectattr('status', 'equalto', 'In Progress')|list|length }}</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Resolved</h3>
+            <p>{{ complaints|selectattr('status', 'equalto', 'Resolved')|list|length }}</p>
+        </div>
+
+    </div>
+
+    <h2>All Complaints</h2>
+
+    {% for complaint in complaints %}
+
+    <div class="complaint">
+
+        <h3>{{ complaint['title'] }}</h3>
+
+        <p><strong>Complaint ID:</strong> VOX-{{ complaint['id'] }}</p>
+
+        <p><strong>Student:</strong> {{ complaint['name'] }}</p>
+
+        <p><strong>Department:</strong> {{ complaint['department'] }}</p>
+
+        <p><strong>Description:</strong> {{ complaint['description'] }}</p>
+
+        <p><strong>Current Status:</strong>
+            <span class="status">{{ complaint['status'] }}</span>
+        </p>
+
+        <p><strong>Date & Time:</strong>
+            {{ complaint['created_at'] or 'Not available' }}
+        </p>
+
+        {% if complaint['tracking_code'] %}
+        <p><strong>Tracking ID:</strong> {{ complaint['tracking_code'] }}</p>
+        {% endif %}
+
+        <form action="/update/{{ complaint['id'] }}" method="POST">
+
+            <label><strong>Update Complaint Status:</strong></label>
+            <br>
+
+            <select name="status">
+                <option value="Pending" {% if complaint['status'] == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if complaint['status'] == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Resolved" {% if complaint['status'] == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+
+            <button type="submit">Update Status</button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No Complaints Available</h3>
+        <p>New student complaints will appear here.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
