@@ -1,9 +1,11 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import sqlite3
+import secrets
+from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "complaint_project_demo_key"
+app.secret_key = "voxora_demo_secret_key"
 
 DATABASE = "complaints.db"
 
@@ -22,7 +24,8 @@ def create_tables():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             email TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL
+            password TEXT NOT NULL,
+            college TEXT
         )
     """)
 
@@ -34,6 +37,9 @@ def create_tables():
             department TEXT NOT NULL,
             status TEXT DEFAULT 'Pending',
             description TEXT NOT NULL,
+            tracking_code TEXT,
+            is_anonymous INTEGER DEFAULT 0,
+            created_at TEXT,
             FOREIGN KEY(student_id) REFERENCES students(id)
         )
     """)
@@ -42,88 +48,165 @@ def create_tables():
     conn.close()
 
 
+def generate_tracking_code(conn):
+    while True:
+        code = "VOX-" + secrets.token_hex(4).upper()
+        exists = conn.execute(
+            "SELECT id FROM complaints WHERE tracking_code=?",
+            (code,)
+        ).fetchone()
+
+        if not exists:
+            return code
+
+
+@app.after_request
+def prevent_cache(response):
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/")
 def home():
     return render_template("home.html")
 
 
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        name = request.form["name"]
-        email = request.form["email"]
-        password = generate_password_hash(request.form["password"])
-
-        conn = get_db()
-        try:
-            conn.execute(
-                "INSERT INTO students (name, email, password) VALUES (?, ?, ?)",
-                (name, email, password)
-            )
-            conn.commit()
-            flash("Registration successful! Please login.")
-            return redirect(url_for("login"))
-        except sqlite3.IntegrityError:
-            flash("Email already registered.")
-        finally:
-            conn.close()
-
-    return render_template("register.html")
-
-
-@app.route("/login", methods=["GET", "POST"])
+@app.route("/login")
 def login():
+    return render_template("login.html")
+
+
+# STUDENT LOGIN
+@app.route("/student-login", methods=["GET", "POST"])
+def student_login():
     if request.method == "POST":
-        email = request.form["email"]
-        password = request.form["password"]
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
 
         conn = get_db()
         student = conn.execute(
-            "SELECT * FROM students WHERE email = ?", (email,)
+            "SELECT * FROM students WHERE email=?",
+            (email,)
         ).fetchone()
         conn.close()
 
-        if student and check_password_hash(student["password"], password):
+        if student and check_password_hash(
+            student["password"], password
+        ):
+            session.clear()
             session["student_id"] = student["id"]
             session["student_name"] = student["name"]
             return redirect(url_for("student"))
 
         flash("Invalid email or password.")
 
-    return render_template("login.html")
+    return render_template("student_login.html")
 
 
+@app.route("/student-auth", methods=["POST"])
+def student_auth():
+    return redirect(url_for("student_login"))
+
+
+# STUDENT REGISTRATION
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        college = request.form.get("college", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if not all([name, college, email, password]):
+            flash("Please fill in all fields.")
+            return render_template("register.html")
+
+        if password != confirm_password:
+            flash("Passwords do not match!")
+            return render_template("register.html")
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters.")
+            return render_template("register.html")
+
+        conn = get_db()
+
+        try:
+            hashed_password = generate_password_hash(password)
+
+            conn.execute(
+                """INSERT INTO students
+                (name, college, email, password)
+                VALUES (?, ?, ?, ?)""",
+                (name, college, email, hashed_password)
+            )
+
+            conn.commit()
+            flash("Registration successful! Please login.")
+            return redirect(url_for("student_login"))
+
+        except sqlite3.IntegrityError:
+            flash("Email already registered. Please login.")
+
+        finally:
+            conn.close()
+
+    return render_template("register.html")
+
+
+# STUDENT DASHBOARD
 @app.route("/student")
 def student():
-    if "student_id" not in session:
-        return redirect(url_for("login"))
+    if "student_id" not in session or session.get("admin"):
+        return redirect(url_for("student_login"))
 
     conn = get_db()
+
     complaints = conn.execute(
-        "SELECT id, title, department, status, description "
-        "FROM complaints WHERE student_id = ?",
+        """SELECT id, title, department, status, description
+        FROM complaints
+        WHERE student_id=?
+        ORDER BY id DESC""",
         (session["student_id"],)
     ).fetchall()
+
     conn.close()
 
     return render_template("student.html", complaints=complaints)
 
 
+# NORMAL COMPLAINT SUBMISSION
 @app.route("/submit", methods=["POST"])
 def submit():
-    if "student_id" not in session:
-        return redirect(url_for("login"))
+    if "student_id" not in session or session.get("admin"):
+        return redirect(url_for("student_login"))
 
-    title = request.form["title"]
-    department = request.form["department"]
-    description = request.form["description"]
+    title = request.form.get("title", "").strip()
+    department = request.form.get("department", "").strip()
+    description = request.form.get("description", "").strip()
+
+    if not title or not department or not description:
+        flash("Please fill in all complaint details.")
+        return redirect(url_for("student"))
+
+    created_at = datetime.now().strftime("%d-%m-%Y %I:%M %p")
 
     conn = get_db()
     conn.execute(
-        "INSERT INTO complaints (student_id, title, department, description) "
-        "VALUES (?, ?, ?, ?)",
-        (session["student_id"], title, department, description)
+        """INSERT INTO complaints
+        (student_id, title, department, description,
+        is_anonymous, created_at)
+        VALUES (?, ?, ?, ?, 0, ?)""",
+        (
+            session["student_id"],
+            title,
+            department,
+            description,
+            created_at
+        )
     )
+
     conn.commit()
     conn.close()
 
@@ -131,13 +214,85 @@ def submit():
     return redirect(url_for("student"))
 
 
+# ANONYMOUS COMPLAINT
+@app.route("/anonymous", methods=["GET", "POST"])
+def anonymous():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        department = request.form.get("department", "").strip()
+        description = request.form.get("description", "").strip()
+
+        if not title or not department or not description:
+            flash("Please fill in all complaint details.")
+            return render_template("anonymous.html")
+
+        conn = get_db()
+        tracking_code = generate_tracking_code(conn)
+        created_at = datetime.now().strftime("%d-%m-%Y %I:%M %p")
+
+        conn.execute(
+            """INSERT INTO complaints
+            (student_id, title, department, description,
+            tracking_code, is_anonymous, created_at)
+            VALUES (NULL, ?, ?, ?, ?, 1, ?)""",
+            (
+                title,
+                department,
+                description,
+                tracking_code,
+                created_at
+            )
+        )
+
+        conn.commit()
+        conn.close()
+
+        return render_template(
+            "anonymous.html",
+            submitted=True,
+            tracking_code=tracking_code
+        )
+
+    return render_template("anonymous.html")
+
+
+# TRACK ANONYMOUS COMPLAINT
+@app.route("/track-anonymous", methods=["GET", "POST"])
+def track_anonymous():
+    complaint = None
+
+    if request.method == "POST":
+        tracking_code = request.form.get(
+            "tracking_code", ""
+        ).strip().upper()
+
+        conn = get_db()
+        complaint = conn.execute(
+            """SELECT title, department, status, tracking_code
+            FROM complaints
+            WHERE tracking_code=? AND is_anonymous=1""",
+            (tracking_code,)
+        ).fetchone()
+        conn.close()
+
+        if not complaint:
+            flash("Invalid tracking ID. Please check and try again.")
+
+    return render_template(
+        "track_anonymous.html",
+        complaint=complaint
+    )
+
+
+# ADMIN LOGIN
 @app.route("/admin-login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        username = request.form["username"]
-        password = request.form["password"]
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
 
         if username == "admin" and password == "admin123":
+            session.clear()
             session["admin"] = True
             return redirect(url_for("admin"))
 
@@ -146,53 +301,74 @@ def admin_login():
     return render_template("admin_login.html")
 
 
+# ADMIN DASHBOARD
 @app.route("/admin")
 def admin():
-    if not session.get("admin"):
+    if not session.get("admin") or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     conn = get_db()
+
     complaints = conn.execute("""
         SELECT complaints.id, complaints.title,
         complaints.department, complaints.status,
-        complaints.description, students.name
+        complaints.description, complaints.tracking_code,
+        complaints.is_anonymous, complaints.created_at,
+
+        CASE
+            WHEN complaints.is_anonymous=1 THEN 'Anonymous'
+            ELSE students.name
+        END AS name,
+
+        CASE
+            WHEN complaints.is_anonymous=1 THEN 'Hidden'
+            ELSE students.college
+        END AS college
+
         FROM complaints
-        JOIN students ON complaints.student_id = students.id
+        LEFT JOIN students
+        ON complaints.student_id=students.id
         ORDER BY complaints.id DESC
     """).fetchall()
+
     conn.close()
 
     return render_template("admin.html", complaints=complaints)
 
 
+# UPDATE COMPLAINT STATUS
 @app.route("/update/<int:complaint_id>", methods=["POST"])
 def update(complaint_id):
-    if not session.get("admin"):
+    if not session.get("admin") or "student_id" in session:
         return redirect(url_for("admin_login"))
 
-    status = request.form["status"]
+    status = request.form.get("status", "")
 
     if status not in ["Pending", "In Progress", "Resolved"]:
         return redirect(url_for("admin"))
 
     conn = get_db()
     conn.execute(
-        "UPDATE complaints SET status = ? WHERE id = ?",
+        "UPDATE complaints SET status=? WHERE id=?",
         (status, complaint_id)
     )
+
     conn.commit()
     conn.close()
 
+    flash("Complaint status updated.")
     return redirect(url_for("admin"))
 
 
+# LOGOUT
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("home"))
+    return redirect(url_for("login"))
 
 
 create_tables()
+
 
 if __name__ == "__main__":
     app.run(debug=False)
