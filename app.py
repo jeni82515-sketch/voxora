@@ -1,13 +1,19 @@
+
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import sqlite3
 import secrets
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "voxora_demo_secret_key"
 
 DATABASE = "complaints.db"
+
+# India Standard Time
+def get_india_time():
+    return datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d-%m-%Y %I:%M %p")
 
 
 def get_db():
@@ -44,6 +50,31 @@ def create_tables():
         )
     """)
 
+    # Support older database versions without deleting existing data
+    columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(complaints)").fetchall()
+    ]
+
+    if "tracking_code" not in columns:
+        conn.execute("ALTER TABLE complaints ADD COLUMN tracking_code TEXT")
+
+    if "is_anonymous" not in columns:
+        conn.execute(
+            "ALTER TABLE complaints ADD COLUMN is_anonymous INTEGER DEFAULT 0"
+        )
+
+    if "created_at" not in columns:
+        conn.execute("ALTER TABLE complaints ADD COLUMN created_at TEXT")
+
+    student_columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(students)").fetchall()
+    ]
+
+    if "college" not in student_columns:
+        conn.execute("ALTER TABLE students ADD COLUMN college TEXT")
+
     conn.commit()
     conn.close()
 
@@ -51,6 +82,7 @@ def create_tables():
 def generate_tracking_code(conn):
     while True:
         code = "VOX-" + secrets.token_hex(4).upper()
+
         exists = conn.execute(
             "SELECT id FROM complaints WHERE tracking_code=?",
             (code,)
@@ -90,9 +122,7 @@ def student_login():
         ).fetchone()
         conn.close()
 
-        if student and check_password_hash(
-            student["password"], password
-        ):
+        if student and check_password_hash(student["password"], password):
             session.clear()
             session["student_id"] = student["id"]
             session["student_name"] = student["name"]
@@ -190,7 +220,7 @@ def submit():
         flash("Please fill in all complaint details.")
         return redirect(url_for("student"))
 
-    created_at = datetime.now().strftime("%d-%m-%Y %I:%M %p")
+    created_at = get_india_time()
 
     conn = get_db()
     conn.execute(
@@ -228,7 +258,7 @@ def anonymous():
 
         conn = get_db()
         tracking_code = generate_tracking_code(conn)
-        created_at = datetime.now().strftime("%d-%m-%Y %I:%M %p")
+        created_at = get_india_time()
 
         conn.execute(
             """INSERT INTO complaints
