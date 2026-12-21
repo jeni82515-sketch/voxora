@@ -1,127 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registration</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        body {
-            font-family: Arial;
-            background: #eef4ff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        .register-box {
-            background: white;
-            padding: 30px;
-            width: 340px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px #ccd6e5;
-        }
+<title>VOXORA | Student Registration</title>
 
-        h2 {
-            text-align: center;
-            color: #123c69;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 9px 0;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #1677d2;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        p {
-            text-align: center;
-        }
-
-        a {
-            color: #1677d2;
-            text-decoration: none;
-        }
-        .register-box {
-    background: white;
-    padding: 40px;
-    width: 350px;
-    border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-    animation: fadeIn 0.8s ease;
-}
-
-.register-box h2 {
-    color: #4f46e5;
-    text-align: center;
-}
-
-.register-box input {
-    width: 100%;
-    padding: 12px;
-    margin: 10px 0;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+<style>
+* {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
-.register-box button {
-    width: 100%;
-    padding: 12px;
-    background: #4f46e5;
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
     color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
+    background:
+        radial-gradient(circle at 15% 20%, #1765b5 0%, transparent 35%),
+        radial-gradient(circle at 85% 80%, #183b83 0%, transparent 35%),
+        linear-gradient(135deg, #030b1c, #071d3e, #06132c);
 }
 
-.register-box button:hover {
-    background: #3730a3;
+.register-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 38px 32px;
+    text-align: center;
+    border: 1px solid #ffffff35;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.09);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px #0008;
 }
-    </style>
+
+.logo {
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: #70c5ff;
+}
+
+.tagline {
+    margin-top: 8px;
+    color: #c1dafa;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+h2 {
+    margin: 28px 0 10px;
+    font-size: 25px;
+}
+
+.subtitle {
+    color: #b6cce8;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #dceaff;
+    font-size: 13px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ffffff35;
+    border-radius: 11px;
+    outline: none;
+    background: #ffffff12;
+    color: white;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #54baff;
+    box-shadow: 0 0 12px #168aff45;
+}
+
+input::placeholder {
+    color: #a9bdd8;
+}
+
+.register-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #168aff, #3971ff);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.register-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px #168aff60;
+}
+
+.success-message {
+    color: #86efac;
+    background: rgba(34,197,94,0.15);
+    border: 1px solid #22c55e;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.error-message {
+    color: #ffaaaa;
+    background: rgba(239,68,68,0.15);
+    border: 1px solid #ef4444;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.login-link {
+    margin-top: 22px;
+    color: #c5d8f1;
+    font-size: 14px;
+}
+
+a {
+    color: #70c5ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    color: white;
+}
+
+@media(max-width:480px) {
+    .register-card {
+        padding: 30px 22px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="register-box">
+<div class="register-card">
 
-    <h2>Student Registration</h2>
+    <div class="logo">VOXORA</div>
+    <p class="tagline">YOUR CAMPUS. YOUR VOICE.</p>
 
-    <form action="/register" method="POST">
+    <h2>Student Registration 🎓</h2>
+    <p class="subtitle">Create your account to get started.</p>
 
-        <input type="text" name="name"
-               placeholder="Full Name" required>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% set category, message = messages[-1] %}
 
-        <input type="email" name="email"
-               placeholder="Email Address" required>
+            {% if category == "success" %}
+                <p class="success-message">{{ message }}</p>
+            {% else %}
+                <p class="error-message">{{ message }}</p>
+            {% endif %}
 
-        <input type="password" name="password"
-               placeholder="Create Password" required>
+        {% endif %}
+    {% endwith %}
 
-        <button type="submit">Register</button>
+    <form method="POST" action="{{ url_for('register') }}">
+
+        <div class="input-group">
+            <label>Student Name</label>
+            <input type="text"
+                   name="name"
+                   placeholder="Enter your name"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <label>College Name</label>
+            <input type="text"
+                   name="college"
+                   placeholder="Enter your college name"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email"
+                   name="email"
+                   placeholder="Enter your email"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password"
+                   name="password"
+                   placeholder="Create password (minimum 8 characters)"
+                   minlength="8"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <label>Confirm Password</label>
+            <input type="password"
+                   name="confirm_password"
+                   placeholder="Re-enter your password"
+                   required>
+        </div>
+
+        <button type="submit" class="register-btn">
+            Create Account →
+        </button>
 
     </form>
 
-    <p>Already Registered? <a href="/login">Login</a></p>
-
-    <p><a href="/">Back to Home</a></p>
+    <p class="login-link">
+        Already have an account?
+        <a href="{{ url_for('student_login') }}">Login Here</a>
+    </p>
 
 </div>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+
 </body>
 </html>
