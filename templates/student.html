@@ -456,6 +456,15 @@ button:hover {
                 <option value="Electrical">Electrical</option>
             </select>
 
+            <label>🎓 Year of Study</label>
+            <select name="year" required>
+                <option value="">Select Your Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+            </select>
+
             <label>Describe Your Problem</label>
             <textarea name="description"
                       placeholder="Describe your problem..."
@@ -476,11 +485,18 @@ button:hover {
             <h3>{{ complaint[1] }}</h3>
 
             <p><strong>Complaint ID:</strong> #{{ complaint[0] }}</p>
+
             <p><strong>Department:</strong> {{ complaint[2] }}</p>
+
+            <p><strong>Year of Study:</strong>
+                {{ complaint[5] or 'Not provided' }}
+            </p>
+
             <p><strong>Description:</strong> {{ complaint[4] }}</p>
 
             <p>
                 <strong>Status:</strong>
+
                 {% if complaint[3] == 'Resolved' %}
                     <span class="status resolved">{{ complaint[3] }}</span>
                 {% elif complaint[3] == 'In Progress' %}
@@ -494,6 +510,7 @@ button:hover {
         {% else %}
             <p>No complaints submitted yet. Submit your first complaint!</p>
         {% endfor %}
+
     </section>
 
 </div>
@@ -502,9 +519,12 @@ button:hover {
 
     <section class="profile" id="profile">
         <h2>👤 My Profile</h2>
+
         <p><strong>Student Name:</strong>
             {{ session.get('student_name', 'Student') }}</p>
+
         <p><strong>Account Type:</strong> Student</p>
+
         <p><strong>Platform:</strong> VOXORA</p>
     </section>
 
@@ -513,6 +533,7 @@ button:hover {
             <h2>🏆 Thank you for using VOXORA!</h2>
             <p>Your voice matters. We are here to help.</p>
         </div>
+
         <a class="logout" href="{{ url_for('logout') }}">↪ Logout</a>
     </section>
 
