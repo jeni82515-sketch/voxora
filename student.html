@@ -1,122 +1,539 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            background: #eef4ff;
-            color: #123c69;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOXORA - Student Dashboard</title>
 
-        header {
-            background: #123c69;
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
 
-        .container {
-            max-width: 650px;
-            margin: 35px auto;
-            padding: 25px;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px #ccd6e5;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #10245a;
+    background:
+        linear-gradient(rgba(12,35,85,.18),rgba(12,35,85,.25)),
+        url("https://images.unsplash.com/photo-1562774053-701939374585");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
 
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
+header {
+    background: rgba(5,25,75,.94);
+    color: white;
+    padding: 17px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
 
-        button {
-            background: #1677d2;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
+.logo h1 {
+    margin: 0;
+    letter-spacing: 3px;
+    font-size: 30px;
+}
 
-        .complaint {
-            background: #f0f5ff;
-            padding: 15px;
-            margin-top: 15px;
-            border-radius: 8px;
-        }
+.logo p {
+    margin: 4px 0 0;
+    color: #dbeafe;
+}
 
-        a {
-            color: white;
-            text-decoration: none;
-        }
-    </style>
+.portal {
+    background: #ffffff25;
+    padding: 12px 20px;
+    border-radius: 25px;
+}
+
+.welcome {
+    padding: 28px 5% 10px;
+    color: white;
+    text-shadow: 0 2px 5px #10245a;
+    animation: fadeIn .8s ease;
+}
+
+.welcome h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.welcome h2 span {
+    color: #facc15;
+}
+
+.tagline {
+    display: inline-block;
+    background: linear-gradient(90deg,#1d4ed8,#2563eb);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+}
+
+.dashboard {
+    padding: 12px 5%;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 18px;
+}
+
+.card {
+    background: rgba(255,255,255,.91);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 6px 20px #10245a55;
+    transition: .3s;
+    animation: fadeIn .8s ease;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+}
+
+.card-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.blue { background: #2563eb; }
+.orange { background: #f59e0b; }
+.purple { background: #7c3aed; }
+.green { background: #10b981; }
+
+.card h3 {
+    font-size: 14px;
+    margin: 0 0 7px;
+}
+
+.card h2 {
+    font-size: 28px;
+    margin: 0;
+}
+
+.navigation {
+    margin: 12px 5%;
+    padding: 12px;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(12px);
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 5px 18px #10245a44;
+}
+
+.navigation a {
+    color: #10245a;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 12px 18px;
+    border-radius: 25px;
+    transition: .3s;
+}
+
+.navigation a:hover {
+    color: white;
+    background: linear-gradient(90deg,#2563eb,#1e40af);
+}
+
+.main-content {
+    margin: 12px 5%;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.panel {
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(13px);
+    padding: 22px;
+    border-radius: 20px;
+    box-shadow: 0 6px 22px #10245a55;
+    animation: fadeIn .8s ease;
+}
+
+.panel h2 {
+    margin-top: 0;
+    color: #142b68;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 15px;
+    background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 5px #93c5fd;
+}
+
+button {
+    width: 100%;
+    margin-top: 17px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(100deg,#168bfa,#1e40af);
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px #2563eb55;
+}
+
+.complaint {
+    background: rgba(255,255,255,.9);
+    border: 1px solid #dbeafe;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 13px;
+    transition: .3s;
+}
+
+.complaint:hover {
+    transform: translateX(4px);
+    border-color: #2563eb;
+}
+
+.complaint h3 {
+    margin: 0 0 8px;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status.in-progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status.resolved {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.bottom-content {
+    margin: 18px 5%;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 18px;
+}
+
+.profile, .thankyou {
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(12px);
+    padding: 22px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px #10245a55;
+}
+
+.profile p {
+    line-height: 1.7;
+}
+
+.thankyou {
+    background: rgba(5,30,85,.96);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.logout {
+    display: inline-block;
+    background: #ed174c;
+    color: white;
+    text-decoration: none;
+    padding: 13px 24px;
+    border-radius: 25px;
+    font-weight: bold;
+    transition: .3s;
+    white-space: nowrap;
+}
+
+.logout:hover {
+    background: #be123c;
+    transform: scale(1.05);
+}
+
+.message {
+    padding: 12px;
+    border-radius: 8px;
+    background: #dcfce7;
+    color: #166534;
+    margin-bottom: 12px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:850px) {
+    .dashboard {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .main-content, .bottom-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:500px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+    .navigation {
+        justify-content: center;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .thankyou {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <h1>Student Dashboard</h1>
-    <p>Smart Complaint Management System</p>
-    <a href="/logout">Logout</a>
+    <div class="logo">
+        <h1>📢 VOXORA</h1>
+        <p>Your Campus. Your Voice.</p>
+    </div>
+    <div class="portal">🎓 Student Portal</div>
 </header>
 
-<div class="container">
+<div class="welcome">
+    <h2>Welcome, <span>{{ session.get('student_name', 'Student') }}!</span> 👋</h2>
+    <p>Manage your complaints and track their progress here.</p>
+    <div class="tagline">🏆 Together for a Better Campus</div>
+</div>
 
-    <h2>Submit Your Complaint</h2>
+{% set counts = namespace(pending=0, progress=0, resolved=0) %}
 
-    <form action="/submit" method="POST">
+{% for complaint in complaints %}
+    {% if complaint[3] == 'Pending' %}
+        {% set counts.pending = counts.pending + 1 %}
+    {% elif complaint[3] == 'In Progress' %}
+        {% set counts.progress = counts.progress + 1 %}
+    {% elif complaint[3] == 'Resolved' %}
+        {% set counts.resolved = counts.resolved + 1 %}
+    {% endif %}
+{% endfor %}
 
-        <input type="text" name="title"
-               placeholder="Complaint Title" required>
+<div class="dashboard" id="dashboard">
 
-        <select name="department" required>
-            <option value="">Select Department</option>
-            <option>Electrical</option>
-            <option>IT Department</option>
-            <option>Maintenance</option>
-            <option>Cleaning</option>
-        </select>
-
-        <textarea name="description"
-                  placeholder="Describe Your Problem"
-                  rows="5" required></textarea>
-
-        <button type="submit">Submit Complaint</button>
-
-    </form>
-
-    <h2>My Complaints</h2>
-
-    {% for complaint in complaints %}
-
-    <div class="complaint">
-
-        <h3>{{ complaint[1] }}</h3>
-
-        <p>Department: {{ complaint[2] }}</p>
-
-        <p>Status: <strong>{{ complaint[3] }}</strong></p>
-
-        <p>{{ complaint[4] }}</p>
-
+    <div class="card">
+        <div class="card-icon blue">📋</div>
+        <div>
+            <h3>Total Complaints</h3>
+            <h2>{{ complaints|length }}</h2>
+        </div>
     </div>
 
-    {% else %}
+    <div class="card">
+        <div class="card-icon orange">◷</div>
+        <div>
+            <h3>Pending</h3>
+            <h2>{{ counts.pending }}</h2>
+        </div>
+    </div>
 
-    <p>No complaints submitted yet.</p>
+    <div class="card">
+        <div class="card-icon purple">⚙</div>
+        <div>
+            <h3>In Progress</h3>
+            <h2>{{ counts.progress }}</h2>
+        </div>
+    </div>
 
-    {% endfor %}
+    <div class="card">
+        <div class="card-icon green">✓</div>
+        <div>
+            <h3>Resolved</h3>
+            <h2>{{ counts.resolved }}</h2>
+        </div>
+    </div>
 
 </div>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<nav class="navigation">
+    <a href="#dashboard">⌂ Dashboard</a>
+    <a href="#submit">➤ Submit Complaint</a>
+    <a href="#mycomplaints">☷ My Complaints</a>
+    <a href="#profile">♟ My Profile</a>
+</nav>
+
+<div class="main-content">
+
+    <section class="panel" id="submit">
+        <h2>📝 Submit Your Complaint</h2>
+        <p>Tell us about the problem in your college.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="{{ url_for('submit') }}" method="POST">
+
+            <label>Complaint Title</label>
+            <input type="text" name="title"
+                   placeholder="Enter complaint title" required>
+
+            <label>Select Department</label>
+            <select name="department" required>
+                <option value="">Select Department</option>
+                <option value="CSE Department">CSE Department</option>
+                <option value="IT Department">IT Department</option>
+                <option value="ECE Department">ECE Department</option>
+                <option value="EEE Department">EEE Department</option>
+                <option value="Mechanical Department">Mechanical Department</option>
+                <option value="Civil Department">Civil Department</option>
+                <option value="Library">Library</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Transport">Transport</option>
+                <option value="Canteen">Canteen</option>
+                <option value="Exam Cell">Exam Cell</option>
+                <option value="Accounts Department">Accounts Department</option>
+                <option value="Administration">Administration</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Cleaning">Cleaning</option>
+                <option value="Electrical">Electrical</option>
+            </select>
+
+            <!-- NEW: YEAR OF STUDY -->
+
+            <label>🎓 Year of Study</label>
+            <select name="year" required>
+                <option value="">Select Your Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+            </select>
+
+            <label>Describe Your Problem</label>
+            <textarea name="description"
+                      placeholder="Describe your problem..."
+                      rows="4" required></textarea>
+
+            <button type="submit">➤ Submit Complaint</button>
+
+        </form>
+    </section>
+
+    <section class="panel" id="mycomplaints">
+        <h2>☷ My Complaints</h2>
+        <p>Track your submitted complaints.</p>
+
+        {% for complaint in complaints %}
+
+        <div class="complaint">
+            <h3>{{ complaint[1] }}</h3>
+
+            <p><strong>Complaint ID:</strong> #{{ complaint[0] }}</p>
+            <p><strong>Department:</strong> {{ complaint[2] }}</p>
+
+            <!-- NEW: DISPLAY YEAR -->
+            <p><strong>Year of Study:</strong>
+                {{ complaint[5] or 'Not provided' }}
+            </p>
+
+            <p><strong>Description:</strong> {{ complaint[4] }}</p>
+
+            <p>
+                <strong>Status:</strong>
+                {% if complaint[3] == 'Resolved' %}
+                    <span class="status resolved">{{ complaint[3] }}</span>
+                {% elif complaint[3] == 'In Progress' %}
+                    <span class="status in-progress">{{ complaint[3] }}</span>
+                {% else %}
+                    <span class="status">{{ complaint[3] }}</span>
+                {% endif %}
+            </p>
+        </div>
+
+        {% else %}
+            <p>No complaints submitted yet. Submit your first complaint!</p>
+        {% endfor %}
+    </section>
+
+</div>
+
+<div class="bottom-content">
+
+    <section class="profile" id="profile">
+        <h2>👤 My Profile</h2>
+        <p><strong>Student Name:</strong>
+            {{ session.get('student_name', 'Student') }}</p>
+        <p><strong>Account Type:</strong> Student</p>
+        <p><strong>Platform:</strong> VOXORA</p>
+    </section>
+
+    <section class="thankyou">
+        <div>
+            <h2>🏆 Thank you for using VOXORA!</h2>
+            <p>Your voice matters. We are here to help.</p>
+        </div>
+        <a class="logout" href="{{ url_for('logout') }}">↪ Logout</a>
+    </section>
+
+</div>
+
 </body>
 </html>
