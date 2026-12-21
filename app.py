@@ -152,7 +152,6 @@ def student_login():
         if student:
 
             stored_password = student["password"]
-
             password_valid = False
 
             # CHECK HASHED PASSWORD
@@ -189,7 +188,7 @@ def student_login():
 
         conn.close()
 
-        flash("Invalid email or password.")
+        flash("Invalid email or password.", "error")
 
     return render_template("student_login.html")
 
@@ -213,15 +212,15 @@ def register():
         confirm_password = request.form.get("confirm_password", "")
 
         if not all([name, college, email, password]):
-            flash("Please fill in all fields.")
+            flash("Please fill in all fields.", "error")
             return render_template("register.html")
 
         if password != confirm_password:
-            flash("Passwords do not match!")
+            flash("Passwords do not match!", "error")
             return render_template("register.html")
 
         if len(password) < 8:
-            flash("Password must contain at least 8 characters.")
+            flash("Password must contain at least 8 characters.", "error")
             return render_template("register.html")
 
         conn = get_db()
@@ -241,13 +240,19 @@ def register():
 
             conn.commit()
 
-            flash("Registration successful! Please login.")
+            flash(
+                "Registration successful! Please login.",
+                "success"
+            )
 
             return redirect(url_for("student_login"))
 
         except sqlite3.IntegrityError:
 
-            flash("Email already registered. Please login.")
+            flash(
+                "Email already registered. Please login.",
+                "error"
+            )
 
         finally:
             conn.close()
@@ -294,7 +299,7 @@ def submit():
     description = request.form.get("description", "").strip()
 
     if not title or not department or not description:
-        flash("Please fill in all complaint details.")
+        flash("Please fill in all complaint details.", "error")
         return redirect(url_for("student"))
 
     created_at = get_india_time()
@@ -320,7 +325,7 @@ def submit():
     conn.commit()
     conn.close()
 
-    flash("Complaint submitted successfully!")
+    flash("Complaint submitted successfully!", "success")
 
     return redirect(url_for("student"))
 
@@ -336,7 +341,7 @@ def anonymous():
         description = request.form.get("description", "").strip()
 
         if not title or not department or not description:
-            flash("Please fill in all complaint details.")
+            flash("Please fill in all complaint details.", "error")
             return render_template("anonymous.html")
 
         conn = get_db()
@@ -398,7 +403,10 @@ def track_anonymous():
         conn.close()
 
         if not complaint:
-            flash("Invalid tracking ID. Please check and try again.")
+            flash(
+                "Invalid tracking ID. Please check and try again.",
+                "error"
+            )
 
     return render_template(
         "track_anonymous.html",
@@ -422,7 +430,7 @@ def admin_login():
 
             return redirect(url_for("admin"))
 
-        flash("Invalid admin login.")
+        flash("Invalid admin login.", "error")
 
     return render_template("admin_login.html")
 
@@ -496,7 +504,7 @@ def update(complaint_id):
     conn.commit()
     conn.close()
 
-    flash("Complaint status updated.")
+    flash("Complaint status updated.", "success")
 
     return redirect(url_for("admin"))
 
