@@ -50,6 +50,7 @@ def create_tables():
             tracking_code TEXT,
             is_anonymous INTEGER DEFAULT 0,
             created_at TEXT,
+            year TEXT,
             FOREIGN KEY(student_id) REFERENCES students(id)
         )
     """)
@@ -74,6 +75,12 @@ def create_tables():
     if "created_at" not in columns:
         conn.execute(
             "ALTER TABLE complaints ADD COLUMN created_at TEXT"
+        )
+
+    # NEW YEAR COLUMN
+    if "year" not in columns:
+        conn.execute(
+            "ALTER TABLE complaints ADD COLUMN year TEXT"
         )
 
     student_columns = [
@@ -154,7 +161,6 @@ def student_login():
             stored_password = student["password"]
             password_valid = False
 
-            # CHECK HASHED PASSWORD
             try:
                 password_valid = check_password_hash(
                     stored_password,
@@ -163,7 +169,6 @@ def student_login():
             except (ValueError, TypeError):
                 password_valid = False
 
-            # SUPPORT OLD PLAIN TEXT PASSWORD
             if not password_valid and stored_password == password:
 
                 new_password = generate_password_hash(password)
@@ -271,7 +276,7 @@ def student():
 
     complaints = conn.execute(
         """
-        SELECT id, title, department, status, description
+        SELECT id, title, department, status, description, year
         FROM complaints
         WHERE student_id=?
         ORDER BY id DESC
@@ -296,10 +301,23 @@ def submit():
 
     title = request.form.get("title", "").strip()
     department = request.form.get("department", "").strip()
+    year = request.form.get("year", "").strip()
     description = request.form.get("description", "").strip()
 
-    if not title or not department or not description:
-        flash("Please fill in all complaint details.", "error")
+    allowed_years = [
+        "1st Year",
+        "2nd Year",
+        "3rd Year",
+        "4th Year"
+    ]
+
+    if (
+        not title
+        or not department
+        or not description
+        or year not in allowed_years
+    ):
+        flash("Please fill in all complaint details correctly.", "error")
         return redirect(url_for("student"))
 
     created_at = get_india_time()
@@ -310,15 +328,16 @@ def submit():
         """
         INSERT INTO complaints
         (student_id, title, department, description,
-        is_anonymous, created_at)
-        VALUES (?, ?, ?, ?, 0, ?)
+         is_anonymous, created_at, year)
+        VALUES (?, ?, ?, ?, 0, ?, ?)
         """,
         (
             session["student_id"],
             title,
             department,
             description,
-            created_at
+            created_at,
+            year
         )
     )
 
@@ -353,7 +372,7 @@ def anonymous():
             """
             INSERT INTO complaints
             (student_id, title, department, description,
-            tracking_code, is_anonymous, created_at)
+             tracking_code, is_anonymous, created_at)
             VALUES (NULL, ?, ?, ?, ?, 1, ?)
             """,
             (
@@ -450,6 +469,7 @@ def admin():
         complaints.department, complaints.status,
         complaints.description, complaints.tracking_code,
         complaints.is_anonymous, complaints.created_at,
+        complaints.year,
 
         CASE
             WHEN complaints.is_anonymous=1 THEN 'Anonymous'
